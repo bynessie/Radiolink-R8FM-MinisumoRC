@@ -1,3 +1,5 @@
+// Este código nos ayuda a leer los 8 canales de  nuestro control radiolink
+
 #include <Arduino.h>
 
 #define PPM_PIN 4          // Pin donde conectas PPM
