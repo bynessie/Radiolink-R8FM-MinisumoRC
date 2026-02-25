@@ -1,3 +1,5 @@
+// Este código nos ayuda a mover dos motores con nuestro control, esta programado para que cada joystick controle un motor
+
 #include <Arduino.h>
 
 #define PPM_PIN 4
