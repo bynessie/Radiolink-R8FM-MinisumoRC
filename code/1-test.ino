@@ -1,4 +1,4 @@
-// Este código nos ayuda a leer los 8 canales de  nuestro control radiolink
+// Este código nos ayuda a leer los 8 canales de  nuestro control radiolink - prueba con ESP32 DEVKIT V1
 
 #include <Arduino.h>
 
