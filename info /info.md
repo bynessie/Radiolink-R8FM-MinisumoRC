@@ -1,4 +1,4 @@
-Información adicional
+# Información adicional
 
 PCB choco:
 
