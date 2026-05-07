@@ -32,7 +32,6 @@
 ==================================================
 */
 
-// 🔥 Invierte el avance (ya corregido)
 #define INVERT_THROTTLE -1
 
 /*
@@ -56,7 +55,6 @@ bool systemArmed = false;
 bool autoTurn = false;
 unsigned long turnStart = 0;
 
-// Ajusta para 90°
 #define TURN_90_TIME 300
 
 /*
@@ -79,14 +77,34 @@ void IRAM_ATTR ppmISR() {
 
 /*
 ==================================================
-                FUNCIÓN EXPO
+                FUNCIÓN EXPO CORREGIDA
 ==================================================
 */
 
 int applyExpo(int value, float expo) {
-  float x = value / 255.0;
+  float x = abs(value) / 255.0;   // trabajar en positivo
   float y = (1 - expo) * x + expo * x * x * x;
-  return (int)(y * 255);
+
+  int result = (int)(y * 255);
+
+  if (value < 0) result *= -1;   // restaurar signo
+  return result;
+}
+
+/*
+==================================================
+        SUAVIZADO DE ZONA BAJA (ANTI DEAD FEEL)
+==================================================
+*/
+
+int softenNearZero(int value, int threshold) {
+  if (abs(value) < threshold) return 0;
+
+  int sign = (value > 0) ? 1 : -1;
+  int v = abs(value);
+
+  v = map(v, threshold, 255, 0, 255);
+  return v * sign;
 }
 
 /*
@@ -169,8 +187,8 @@ void loop() {
           MAPEO DE JOYSTICKS
   ==============================================
 
-  CH3 → Joystick izquierdo (adelante/atrás)
-  CH1 → Joystick derecho (izquierda/derecha)
+  CH3 → Adelante/atrás
+  CH1 → Giro
   */
 
   int throttle = values[2]; // CH3
@@ -181,12 +199,12 @@ void loop() {
 
   /*
   ==============================================
-                ZONA MUERTA
+                DEADZONE AJUSTADA
   ==============================================
   */
 
-  int deadMin = 1450;
-  int deadMax = 1550;
+  int deadMin = 1470;
+  int deadMax = 1530;
 
   int throttleMapped = 0;
   int turnMapped = 0;
@@ -209,7 +227,7 @@ void loop() {
 
   /*
   ==============================================
-                INVERSIÓN CORREGIDA
+                INVERSIÓN
   ==============================================
   */
 
@@ -224,8 +242,14 @@ void loop() {
   throttleMapped = applyExpo(throttleMapped, 0.4);
   turnMapped = applyExpo(turnMapped, 0.6);
 
-  if (abs(throttleMapped) < 15) throttleMapped = 0;
-  if (abs(turnMapped) < 15) turnMapped = 0;
+  /*
+  ==============================================
+        SUAVIZADO CERCA DEL CENTRO
+  ==============================================
+  */
+
+  throttleMapped = softenNearZero(throttleMapped, 10);
+  turnMapped = softenNearZero(turnMapped, 10);
 
   /*
   ==============================================
@@ -267,8 +291,11 @@ void loop() {
 
     if (turnOverride != 0) turnMapped = turnOverride;
 
-    motorA = throttleMapped - turnMapped;
-    motorB = throttleMapped + turnMapped;
+    // 🔥 giro más agresivo
+    float turnGain = 1.2;
+
+    motorA = throttleMapped - (turnMapped * turnGain);
+    motorB = throttleMapped + (turnMapped * turnGain);
   }
 
   /*
