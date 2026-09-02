@@ -1,3 +1,4 @@
+```cpp
 #include <Bluepad32.h>
 
 // =====================================================
@@ -90,9 +91,9 @@ void loop() {
     //                  LEER CONTROLES
     // =================================================
 
-    // Joystick izquierdo:
-    // X = izquierda / derecha
-    int steering = gp->axisX();
+    // JOYSTICK DERECHO
+    // X = izquierda / derecha para girar
+    int steering = gp->axisRX();
 
     // Trigger derecho = avanzar
     int forward = gp->throttle();
@@ -104,9 +105,6 @@ void loop() {
     //              CONVERTIR TRIGGERS
     // =================================================
 
-    // Los triggers normalmente entregan valores
-    // positivos. Los convertimos a 0 - 255.
-
     forward = map(forward, 0, 1023, 0, 255);
     backward = map(backward, 0, 1023, 0, 255);
 
@@ -117,17 +115,15 @@ void loop() {
     int speed = forward - backward;
 
     // =================================================
-    //              JOYSTICK IZQUIERDO
+    //              JOYSTICK DERECHO
     // =================================================
 
     if (abs(steering) < DEADZONE) {
       steering = 0;
     }
 
-    // Convertir joystick:
     // -512 = izquierda
     // +512 = derecha
-
     int turn = map(steering, -512, 512, -255, 255);
 
     turn = constrain(turn, -255, 255);
@@ -135,17 +131,6 @@ void loop() {
     // =================================================
     //             MEZCLA DIFERENCIAL
     // =================================================
-
-    // Adelante:
-    // Motor A + Motor B = misma dirección
-
-    // Giro a la izquierda:
-    // Motor A disminuye
-    // Motor B aumenta
-
-    // Giro a la derecha:
-    // Motor A aumenta
-    // Motor B disminuye
 
     int leftPower  = speed + turn;
     int rightPower = speed - turn;
@@ -171,7 +156,7 @@ void loop() {
     Serial.print(" | Trigger atras: ");
     Serial.print(backward);
 
-    Serial.print(" | Joystick X: ");
+    Serial.print(" | Joystick derecho X: ");
     Serial.print(steering);
 
     Serial.print(" | Motor A: ");
@@ -274,3 +259,4 @@ void onDisconnectedGamepad(GamepadPtr gp) {
     }
   }
 }
+```
